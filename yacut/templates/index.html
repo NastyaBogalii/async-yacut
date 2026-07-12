@@ -1,0 +1,73 @@
+{% extends 'base.html' %}
+
+{% block title %}Главная — YaCut{% endblock %}
+
+{% block content %}
+<section class="container my-5 px-4">
+  <h1 class="text-center mb-3">
+    <span style="color: red;">Ya</span><span style="color: black;">Cut</span>
+  </h1>
+  
+  <p class="text-center text-muted mb-5">
+    Создайте короткую ссылку автоматически или предложите свой вариант
+  </p>
+  {% if short_link %}
+    <div class="row justify-content-center">
+      <div class="col-md-6 text-center">
+        <p class="font-weight-bold text-secondary">Ваша новая ссылка готова:</p>
+        
+        <a href="{{ short_link }}" 
+           class="h3 text-primary text-decoration-none d-block py-4 px-3 border rounded bg-white shadow-sm"
+           style="border: 1px solid #dee2e6;">
+           {{ short_link }}
+        </a>
+        <div class="mt-4">
+          <a href="{{ url_for('views.index') }}" class="btn btn-outline-secondary">
+            Создать ещё одну ссылку
+          </a>
+        </div>
+      </div>
+    </div>
+  {% else %}
+    <div class="row justify-content-center">
+      <div class="col-md-6">
+        <form method="post">
+          {{ form.hidden_tag() }}
+          <div class="mb-3">
+            {{ form.original_link(
+                class_="form-control form-control-lg py-3",
+                placeholder="https://practicum.yandex.ru/trainer/back...",
+                id="form-title"
+            ) }}
+            {% if form.original_link.errors %}
+              <div class="text-danger small mt-1">{{ form.original_link.errors }}</div>
+            {% endif %}
+          </div>
+          <div class="mb-3">
+            {{ form.custom_id(
+                class_="form-control form-control-lg py-3",
+                placeholder="Ваш вариант короткой ссылки",
+                id="form-link"
+            ) }}
+            {% if form.custom_id.errors %}
+              <div class="text-danger small mt-1">{{ form.custom_id.errors }}</div>
+            {% endif %}
+          </div>
+          {{ form.submit(class_="btn btn-primary btn-lg w-100", value="Создать") }}
+        </form>
+      </div>
+    </div>
+  {% endif %}
+  {% if get_flashed_messages() %}
+    <div class="row justify-content-center mt-4">
+      <div class="col-md-6">
+        {% for category, message in get_flashed_messages(with_categories=true) %}
+          <div class="alert alert-{% if category == 'error' %}danger{% else %}success{% endif %} text-center" role="alert">
+            {{ message }}
+          </div>
+        {% endfor %}
+      </div>
+    </div>
+  {% endif %}
+</section>
+{% endblock %}
