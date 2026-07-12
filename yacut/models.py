@@ -44,30 +44,35 @@ class URLMap(db.Model):
                 return new_id
         raise ShortIDGenerationError(
             f'Не удалось создать уникальный short_id за {MAX_GEN_ATTEMPTS} '
-            'попыток.')
+            'попыток.'
+        )
 
     @staticmethod
     def create_urlmap(original: str,
                       custom_short: Optional[str] = None) -> "URLMap":
         if not original:
             raise ValueError("URL не может быть пустым")
+        if custom_short == '':
+            custom_short = None
 
         short_id = None
 
         if custom_short is not None:
-            if not re.fullmatch(CUSTOM_ID_REGEX, custom_short):
-                raise ValueError("Недопустимые символы в custom_id")
+            if custom_short.lower() == "files":
+                raise ValueError(
+                    'Предложенный вариант короткой ссылки уже существует.')
 
             if len(custom_short) > SHORTENED_ID_MAX_LENGTH:
                 raise ValueError(
-                    "Длина custom_id не должна превышать 16 символов")
+                    "Указано недопустимое имя для короткой ссылки")
 
-            if custom_short == "files":
-                raise ValueError('Идентификатор "files" зарезервирован')
+            if not re.fullmatch(CUSTOM_ID_REGEX, custom_short):
+                raise ValueError(
+                    "Указано недопустимое имя для короткой ссылки")
 
             if URLMap.get_by_short(custom_short):
                 raise ValueError(
-                    "Предложенный вариант короткой ссылки уже существует")
+                    "Предложенный вариант короткой ссылки уже существует.")
 
             short_id = custom_short
         else:
