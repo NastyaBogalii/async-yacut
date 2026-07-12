@@ -14,6 +14,7 @@ def create_short():
 
     data = request.get_json(silent=True) or {}
     original = data.get("url")
+
     if not original:
         return jsonify({"message": "Обязательное поле отсутствует"}
                        ), HTTPStatus.BAD_REQUEST
@@ -30,7 +31,6 @@ def create_short():
 
     base_url = request.host_url.rstrip("/")
     short_link = f"{base_url}/{urlmap.short}"
-
     return jsonify({
         "url": original,
         "short_link": short_link,
@@ -42,6 +42,7 @@ def get_original_link(short_id: str):
     urlmap = URLMap.get_by_short(short_id)
     if not urlmap:
         return jsonify({"message": "Ссылка не найдена"}), HTTPStatus.NOT_FOUND
+
     return jsonify({
         "url": urlmap.original,
     }), HTTPStatus.OK
