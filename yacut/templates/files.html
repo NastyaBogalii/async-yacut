@@ -36,9 +36,13 @@
             <tbody>
                 {% for item in results %}
                 <tr>
-                    <td>{{ item.name }}</td>
-                    <td><a href="{{ item.link }}" class="text-primary" target="_blank">{{ item.link }}</a></td>
-                    <td><a href="{{ item.link }}" class="btn btn-sm btn-outline-primary">Скачать</a></td>
+                    <td>{{ item.filename }}</td>
+                    {% if item.error %}
+                        <td colspan="2" class="text-danger">{{ item.error }}</td>
+                    {% else %}
+                        <td><a href="{{ item.link }}" class="text-primary" target="_blank">{{ item.link }}</a></td>
+                        <td><a href="{{ item.link }}" class="btn btn-sm btn-outline-primary">Скачать</a></td>
+                    {% endif %}
                 </tr>
                 {% endfor %}
             </tbody>
