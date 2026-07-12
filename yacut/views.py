@@ -27,7 +27,6 @@ def index():
             return redirect(url_for('index'))
         except ValueError as e:
             msg = str(e)
-            # Тесты ждут именно эту фразу для дубликатов
             if "уже существует" in msg or "зарезервирован" in msg:
                 flash(
                     'Предложенный вариант короткой ссылки уже существует.',

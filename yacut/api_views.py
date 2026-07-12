@@ -39,8 +39,7 @@ def add_short_id():
         full_short_link = f"{base_url}/{urlmap.short}"
         response_payload = {
             "url": original_url,
-            "short_link": full_short_link,
-            "short_id": urlmap.short
+            "short_link": full_short_link
         }
 
         return jsonify(response_payload), HTTPStatus.CREATED
@@ -51,7 +50,7 @@ def add_short_id():
         ) or "зарезервирован" in error_msg.lower():
             raise InvalidAPIUsage(
                 "Предложенный вариант короткой ссылки уже существует.",
-                status_code=HTTPStatus.CONFLICT
+                status_code=HTTPStatus.BAD_REQUEST
             )
         elif "недопустимые символы" in error_msg.lower(
         ) or "некорректный формат" in error_msg.lower():
@@ -76,10 +75,6 @@ def add_short_id():
 
 @app.route('/api/id/<short_id>/', methods=['GET'])
 def get_original_url(short_id):
-    """
-    Получение оригинальной ссылки по short_id.
-    Соответствует пути /api/id/{short_id}/ в openapi.yml
-    """
     urlmap = URLMap.get_by_short(short_id)
 
     if not urlmap:
