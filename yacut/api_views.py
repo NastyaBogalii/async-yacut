@@ -9,23 +9,23 @@ from yacut.models import URLMap
 @app.route("/api/id/", methods=["POST"])
 def create_short():
     if not request.is_json:
-        return jsonify({"error": "Требуется JSON-тело запроса"}
+        return jsonify({"message": "Требуется JSON-тело запроса"}
                        ), HTTPStatus.BAD_REQUEST
 
     data = request.get_json(silent=True) or {}
     original = data.get("url")
-    custom_short = data.get("custom_id")
-
     if not original:
-        return jsonify({"error": "Обязательное поле: url"}
+        return jsonify({"message": "Обязательное поле отсутствует"}
                        ), HTTPStatus.BAD_REQUEST
+
+    custom_short = data.get("custom_id")
 
     try:
         urlmap = URLMap.create_urlmap(original, custom_short=custom_short)
     except ValueError as e:
-        return jsonify({"error": str(e)}), HTTPStatus.BAD_REQUEST
+        return jsonify({"message": str(e)}), HTTPStatus.BAD_REQUEST
     except Exception:
-        return jsonify({"error": "Ошибка сохранения в базу данных"}
+        return jsonify({"message": "Ошибка сохранения в базу данных"}
                        ), HTTPStatus.INTERNAL_SERVER_ERROR
 
     base_url = request.host_url.rstrip("/")
@@ -34,7 +34,6 @@ def create_short():
     return jsonify({
         "url": original,
         "short_link": short_link,
-        "id": urlmap.short,
     }), HTTPStatus.CREATED
 
 
@@ -42,9 +41,7 @@ def create_short():
 def get_original_link(short_id: str):
     urlmap = URLMap.get_by_short(short_id)
     if not urlmap:
-        return jsonify({"error": "Короткая ссылка не найдена"}
-                       ), HTTPStatus.NOT_FOUND
-
+        return jsonify({"message": "Ссылка не найдена"}), HTTPStatus.NOT_FOUND
     return jsonify({
-        "original_link": urlmap.original,
+        "url": urlmap.original,
     }), HTTPStatus.OK

@@ -2,9 +2,8 @@ import random
 import re
 import string
 from datetime import datetime, timezone
-from typing import Any, Dict, Optional
+from typing import Optional
 
-from flask import url_for
 from sqlalchemy.exc import SQLAlchemyError
 
 from yacut import db
@@ -50,19 +49,26 @@ class URLMap(db.Model):
     @staticmethod
     def create_urlmap(original: str,
                       custom_short: Optional[str] = None) -> "URLMap":
-        if custom_short:
-            if (
-                not re.fullmatch(CUSTOM_ID_REGEX, custom_short)
-                or len(custom_short) > SHORTENED_ID_MAX_LENGTH
-            ):
+        if not original:
+            raise ValueError("URL не может быть пустым")
+
+        short_id = None
+
+        if custom_short is not None:
+            if not re.fullmatch(CUSTOM_ID_REGEX, custom_short):
+                raise ValueError("Недопустимые символы в custom_id")
+
+            if len(custom_short) > SHORTENED_ID_MAX_LENGTH:
                 raise ValueError(
-                    "Указано недопустимое имя для короткой ссылки")
+                    "Длина custom_id не должна превышать 16 символов")
+
             if custom_short == "files":
                 raise ValueError('Идентификатор "files" зарезервирован')
 
             if URLMap.get_by_short(custom_short):
                 raise ValueError(
-                    "Предложенный вариант короткой ссылки уже существует.")
+                    "Предложенный вариант короткой ссылки уже существует")
+
             short_id = custom_short
         else:
             short_id = URLMap.get_unique_short_id()
@@ -74,11 +80,5 @@ class URLMap(db.Model):
         except SQLAlchemyError as e:
             db.session.rollback()
             raise e
+
         return urlmap
-
-    def to_dict(self) -> Dict[str, Any]:
-        return {"original": self.original, "short": self.short}
-
-    def get_short_url(self) -> str:
-        return url_for("redirect_to_original",
-                       short=self.short, _external=True)
