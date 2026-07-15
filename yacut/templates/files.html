@@ -1,53 +1,69 @@
 {% extends 'base.html' %}
+
 {% block title %}Загрузка файлов — YaCut{% endblock %}
+
 {% block content %}
-<h1 class="text-center mb-4"><span style="color: red;">Ya</span>Cut</h1>
-<h3 class="text-center mb-4">Загрузка файлов</h3>
-<p class="text-center text-muted mb-4">Для загружаемых файлов ссылки формируются автоматически. Указать свой вариант нельзя.</p>
+  <h1 class="text-center mb-4"><span style="color: red;">Ya</span>Cut</h1>
+  <h3 class="text-center mb-4">Загрузка файлов</h3>
+  <p class="text-center text-muted mb-4">
+    Для загружаемых файлов ссылки формируются автоматически. Указать свой вариант нельзя.
+  </p>
 
-<div class="row justify-content-center">
+  <div class="row justify-content-center">
     <div class="col-md-6">
-        <form method="post" enctype="multipart/form-data">
-            {{ form.hidden_tag() }}
-            <div class="mb-3">
-                {{ form.files.label(class="form-label") }}
-                {{ form.files(class="form-control", multiple=true) }}
-                {% for error in form.files.errors %}
-                    <div class="text-danger small">{{ error }}</div>
-                {% endfor %}
-            </div>
-            {{ form.submit(class="btn btn-primary w-100") }}
-        </form>
+      <form method="post" enctype="multipart/form-data">
+        {{ form.hidden_tag() }}
+        <div class="mb-3">
+          {{ form.files.label(class="form-label") }}
+          {{ form.files(class="form-control", multiple=true) }}
+          {% for error in form.files.errors %}
+            <div class="text-danger small">{{ error }}</div>
+          {% endfor %}
+        </div>
+        {{ form.submit(class="btn btn-primary w-100") }}
+      </form>
     </div>
-</div>
+  </div>
 
-{% if results %}
-<div class="row justify-content-center mt-4">
-    <div class="col-md-8">
+  {% if files %}
+    <div class="row justify-content-center mt-4">
+      <div class="col-md-8">
         <h4 class="mb-3">Результаты загрузки</h4>
         <table class="table table-striped">
-            <thead>
-                <tr>
-                    <th>Имя файла</th>
-                    <th>Короткая ссылка</th>
-                    <th>Действие</th>
-                </tr>
-            </thead>
-            <tbody>
-                {% for item in results %}
-                <tr>
-                    <td>{{ item.filename }}</td>
-                    {% if item.error %}
-                        <td colspan="2" class="text-danger">{{ item.error }}</td>
-                    {% else %}
-                        <td><a href="{{ item.link }}" class="text-primary" target="_blank">{{ item.link }}</a></td>
-                        <td><a href="{{ item.link }}" class="btn btn-sm btn-outline-primary">Скачать</a></td>
-                    {% endif %}
-                </tr>
-                {% endfor %}
-            </tbody>
+          <thead>
+            <tr>
+              <th>Имя файла</th>
+              <th>Ссылка для скачивания</th>
+              <th>Действие</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for item in files %}
+              <tr>
+                <td>{{ item.filename }}</td>
+                {% if item.error %}
+                  <td colspan="2" class="text-danger">{{ item.error }}</td>
+                {% else %}
+                  <td>
+                    <a href="{{ item.download_link }}"
+                       class="text-primary"
+                       target="_blank"
+                       rel="noopener noreferrer">
+                      {{ item.download_link }}
+                    </a>
+                  </td>
+                  <td>
+                    <a href="{{ item.download_link }}"
+                       class="btn btn-sm btn-outline-primary"
+                       target="_blank"
+                       rel="noopener noreferrer">Скачать</a>
+                  </td>
+                {% endif %}
+              </tr>
+            {% endfor %}
+          </tbody>
         </table>
+      </div>
     </div>
-</div>
-{% endif %}
+  {% endif %}
 {% endblock %}

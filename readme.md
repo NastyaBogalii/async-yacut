@@ -1,60 +1,77 @@
-### Как запустить проект Yacut:
+# YaCut - Сервис на базе фреймфорка Flask.
 
-Клонировать репозиторий и перейти в него в командной строке:
+YaCut — проект позволяет пользователям сокращать длинные URL, создавать кастомные короткие ссылки и делиться ими.
+Более того можно загружать файлы на Яндекс Диск, получать ссылки на их скачивание и делится.
+Для этого исполльзовался ассинхронный подход.
 
+---
+## Возможности
+
+- Создание коротких ссылок
+- Кастомные короткие идентификаторы для ссылок
+- Перенаправление на оригинальные URL
+- Ассинхронная загрузка файлов на Яндекс Диск и получение ссылки для скачивания
+- Интеграция с фронтендом для удобного использования
+
+---
+## Технологии
+
+### Основные технологии
+- Python
+- Flask
+- Flask-WTF
+- SQLAlchemy
+- SQLite
+- Asyncio и Aiohttp
+
+Установка и запуск
+
+1. Клонировать репозиторий и перейдите :
 ```
-git clone 
-```
-
-```
-cd yacut
-```
-
-Cоздать и активировать виртуальное окружение:
-
-```
-python3 -m venv venv
-```
-
-* Если у вас Linux/macOS
-
-    ```
-    source venv/bin/activate
-    ```
-
-* Если у вас windows
-
-    ```
-    source venv/scripts/activate
-    ```
-
-Установить зависимости из файла requirements.txt:
-
-```
-python3 -m pip install --upgrade pip
+git clone git@github.com:NastyaBogalii/async-yacut.git
+cd async-yacut
 ```
 
+- В дальнейшем вариации Python:
+   ```python
+   python (Windows)
+   python3 (linux, macOS)
+   ```
+
+2. Создайте и активируйте виртуальное окружение
+
+python -m venv venv
+source venv/bin/activate          # Linux / macOS
+venv\Scripts\activate             # Windows
+
+3. Установите зависимости
 ```
+python -m pip install --upgrade pip
 pip install -r requirements.txt
 ```
 
-Создать в директории проекта файл .env с четыремя переменными окружения:
-
+4. Создайте файл .env в корне проекта и заполните необходимые переменные
 ```
+DISK_TOKEN=ваш_токен_из_https://yandex.ru/dev/disk/
 FLASK_APP=yacut
-FLASK_ENV=development
+FLASK_DEBUG=1
+DATABASE_URI=sqlite:///yacut.db
 SECRET_KEY=your_secret_key
-DB=sqlite:///db.sqlite3
 ```
-
-Создать базу данных и применить миграции:
-
+5. Инициализируйте и примените миграции базы данных
 ```
+flask db init
+flask db migrate
 flask db upgrade
 ```
-
-Запустить проект:
-
+6. Запустите приложение
 ```
 flask run
 ```
+Приложение будет доступно по адресу: http://127.0.0.1:5000
+
+## Автор
+
+* **ФИО:** Богалий Анастасия Валентиновна
+* **Email:** [djessika1213@gmail.com](mailto:djessika1213@gmail.com)
+* **GitHub:** [Анастасия Богалий](https://github.com/NastyaBogalii)

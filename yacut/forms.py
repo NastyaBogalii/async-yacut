@@ -1,49 +1,52 @@
 from flask_wtf import FlaskForm
-from wtforms import FileField, StringField, SubmitField
-from wtforms.validators import URL, DataRequired, Length, Optional, Regexp
+from flask_wtf.file import MultipleFileField
+from wtforms import StringField, SubmitField, URLField
+from wtforms.validators import DataRequired, Length, Optional, Regexp
 
-from yacut.constants import (CUSTOM_ID_REGEX, SHORTENED_ID_MAX_LENGTH,
-                             URL_MAX_LENGTH)
+from .constants import MAX_ORIGINAL_LENGTH, MAX_SHORT_LENGTH, SHORT_REGEX
+
+ORIGINAL_LINK_LABEL = 'Длинная ссылка'
+CREATE = 'Создать'
+UPLOAD = 'Загрузить'
+REQUIRED_FIELD = 'Обязательное поле'
+SHORT_LABEL = 'Ваш вариант короткой ссылки'
+SHORT_LENGTH_MESSAGE = f'Количество символов не более {MAX_SHORT_LENGTH}'
+SHORT_REGEX_MESSAGE = 'Только цифры и латинские буквы'
+FILES_LABEL = 'Выберите файлы'
 
 
 class CreateLinkForm(FlaskForm):
-    original_link = StringField(
-        "Исходная ссылка",
+    original_link = URLField(
+        label=ORIGINAL_LINK_LABEL,
         validators=[
-            DataRequired(message="Это обязательное поле"),
-            URL(message="Некорректный формат URL"),
-            Length(
-                min=1,
-                max=URL_MAX_LENGTH,
-                message=f"URL должен быть от 1 до {URL_MAX_LENGTH} символов",
+            DataRequired(
+                message=REQUIRED_FIELD,
             ),
-        ],
+            Length(
+                max=MAX_ORIGINAL_LENGTH
+            )
+        ]
     )
     custom_id = StringField(
-        "Ваш вариант короткой ссылки",
+        label=SHORT_LABEL,
         validators=[
             Optional(),
             Length(
-                max=SHORTENED_ID_MAX_LENGTH,
-                message="Длина ИД для короткой ссылки не должна превышать "
-                        f"{SHORTENED_ID_MAX_LENGTH} символов",
+                max=MAX_SHORT_LENGTH,
+                message=SHORT_LENGTH_MESSAGE,
             ),
             Regexp(
-                CUSTOM_ID_REGEX,
-                message="Используйте только латинские буквы и цифры",
-            ),
+                SHORT_REGEX,
+                message=SHORT_REGEX_MESSAGE,
+            )
         ],
     )
-    submit = SubmitField("Создать")
+    submit = SubmitField(CREATE)
 
 
 class UploadFilesForm(FlaskForm):
-    files = FileField(
-        'Файлы для загрузки',
-        validators=[
-            DataRequired(
-                message='Необходимо выбрать хотя бы один файл для загрузки')
-        ],
-        description='Выберите один или несколько файлов'
+    files = MultipleFileField(
+        label=FILES_LABEL,
+        validators=[DataRequired(message=REQUIRED_FIELD)]
     )
-    submit = SubmitField('Загрузить')
+    submit = SubmitField(UPLOAD)

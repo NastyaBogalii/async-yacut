@@ -1,89 +1,65 @@
 import random
 import re
-import string
-from datetime import datetime, timezone
-from typing import Optional
+from datetime import datetime
 
-from sqlalchemy.exc import SQLAlchemyError
+from flask import url_for
 
 from yacut import db
-from yacut.constants import (CUSTOM_ID_REGEX, MAX_GEN_ATTEMPTS,
-                             SHORTENED_ID_GEN_LENGTH, SHORTENED_ID_MAX_LENGTH,
-                             URL_MAX_LENGTH)
-from yacut.exceptions import ShortIDGenerationError
+from yacut.constants import (BANNED_NAME, LENGTH_OF_RANDOM_SHORT, LITERALS,
+                             MAX_ATTEMPTS, MAX_ORIGINAL_LENGTH,
+                             MAX_SHORT_LENGTH, REDIRECT_VIEW, SHORT_REGEX)
+
+ALREADY_EXISTS_SHORT = 'Предложенный вариант короткой ссылки уже существует.'
+ERROR_LENGTH_ORIGINAL = (
+    'Слишком длинная короткая ссылка больше допустимого значения равного'
+    f'{MAX_SHORT_LENGTH}')
+ERROR_TO_SHORT = (
+    'Не удалось создать короткую ссылку за максимальное количество попыток - '
+    f'{MAX_ATTEMPTS}')
+ERROR_SHORT = 'Указано недопустимое имя для короткой ссылки'
 
 
 class URLMap(db.Model):
     id = db.Column(db.Integer, primary_key=True)
-    original = db.Column(db.String(URL_MAX_LENGTH), nullable=False)
-    short = db.Column(
-        db.String(SHORTENED_ID_MAX_LENGTH),
-        unique=True,
-        nullable=False,
-        index=True,
-    )
-    timestamp = db.Column(
-        db.DateTime,
-        default=lambda: datetime.now(timezone.utc),
-    )
+    original = db.Column(db.Text(MAX_ORIGINAL_LENGTH), nullable=False)
+    short = db.Column(db.Text(MAX_SHORT_LENGTH), unique=True)
+    timestamp = db.Column(db.DateTime, default=datetime.utcnow)
 
-    def __repr__(self):
-        return f'<URLMap {self.short}>'
+    def get_unique_short():
+        for _ in range(MAX_ATTEMPTS):
+            short = ''.join(random.choices(LITERALS, k=LENGTH_OF_RANDOM_SHORT))
+            if short not in BANNED_NAME and not URLMap.get(short):
+                return short
+        raise ValueError(ERROR_TO_SHORT)
 
-    @staticmethod
-    def get_by_short(short_id: str) -> Optional["URLMap"]:
-        return URLMap.query.filter_by(short=short_id).first()
-
-    @staticmethod
-    def get_unique_short_id() -> str:
-        selected_symbols = string.ascii_letters + string.digits
-        for _ in range(MAX_GEN_ATTEMPTS):
-            new_id = "".join(random.choices(selected_symbols,
-                                            k=SHORTENED_ID_GEN_LENGTH))
-            if not URLMap.get_by_short(new_id):
-                return new_id
-        raise ShortIDGenerationError(
-            f'Не удалось создать уникальный short_id за {MAX_GEN_ATTEMPTS} '
-            'попыток.'
+    def get_short_url(self):
+        return url_for(
+            REDIRECT_VIEW,
+            short=self.short,
+            _external=True,
         )
 
     @staticmethod
-    def create_urlmap(original: str,
-                      custom_short: Optional[str] = None) -> "URLMap":
-        if not original:
-            raise ValueError("URL не может быть пустым")
-        if custom_short == '':
-            custom_short = None
+    def get(short):
+        return URLMap.query.filter_by(short=short).first()
 
-        short_id = None
+    @staticmethod
+    def create(original, short=None, validation=False):
+        if validation:
+            if len(original) > MAX_ORIGINAL_LENGTH:
+                raise ValueError(ERROR_LENGTH_ORIGINAL)
+            if short:
+                if len(short) > MAX_SHORT_LENGTH or not re.match(
+                        SHORT_REGEX, short
+                ):
+                    raise ValueError(ERROR_SHORT)
 
-        if custom_short is not None:
-            if custom_short.lower() == "files":
-                raise ValueError(
-                    'Предложенный вариант короткой ссылки уже существует.')
-
-            if len(custom_short) > SHORTENED_ID_MAX_LENGTH:
-                raise ValueError(
-                    "Указано недопустимое имя для короткой ссылки")
-
-            if not re.fullmatch(CUSTOM_ID_REGEX, custom_short):
-                raise ValueError(
-                    "Указано недопустимое имя для короткой ссылки")
-
-            if URLMap.get_by_short(custom_short):
-                raise ValueError(
-                    "Предложенный вариант короткой ссылки уже существует.")
-
-            short_id = custom_short
+        if not short:
+            short = URLMap.get_unique_short()
         else:
-            short_id = URLMap.get_unique_short_id()
-
-        urlmap = URLMap(original=original, short=short_id)
-        try:
-            db.session.add(urlmap)
-            db.session.commit()
-        except SQLAlchemyError as e:
-            db.session.rollback()
-            raise e
-
-        return urlmap
+            if short in BANNED_NAME or URLMap.get(short):
+                raise ValueError(ALREADY_EXISTS_SHORT)
+        db_record = URLMap(original=original, short=short)
+        db.session.add(db_record)
+        db.session.commit()
+        return db_record
