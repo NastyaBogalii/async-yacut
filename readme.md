@@ -26,7 +26,7 @@
 
 Установка и запуск
 
-1. Клонируйте репозиторий и перейдите :
+1. Клонируйте репозиторий и перейдите в директорию:
 ```
 git clone git@github.com:NastyaBogalii/async-yacut.git
 cd async-yacut
