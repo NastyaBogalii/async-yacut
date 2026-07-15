@@ -26,7 +26,7 @@
 
 Установка и запуск
 
-1. Клонировать репозиторий и перейдите :
+1. Клонируйте репозиторий и перейдите :
 ```
 git clone git@github.com:NastyaBogalii/async-yacut.git
 cd async-yacut
@@ -39,11 +39,11 @@ cd async-yacut
    ```
 
 2. Создайте и активируйте виртуальное окружение
-
+```
 python -m venv venv
 source venv/bin/activate          # Linux / macOS
 venv\Scripts\activate             # Windows
-
+```
 3. Установите зависимости
 ```
 python -m pip install --upgrade pip
