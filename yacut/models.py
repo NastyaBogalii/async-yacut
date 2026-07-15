@@ -5,7 +5,7 @@ from datetime import datetime
 from flask import url_for
 
 from yacut import db
-from yacut.constants import (BANNED_NAME, LENGTH_OF_RANDOM_SHORT, LITERALS,
+from yacut.constants import (RESERVED_SHORTS, LENGTH_OF_RANDOM_SHORT, LITERALS,
                              MAX_ATTEMPTS, MAX_ORIGINAL_LENGTH,
                              MAX_SHORT_LENGTH, REDIRECT_VIEW, SHORT_REGEX)
 
@@ -28,7 +28,7 @@ class URLMap(db.Model):
     def get_unique_short():
         for _ in range(MAX_ATTEMPTS):
             short = ''.join(random.choices(LITERALS, k=LENGTH_OF_RANDOM_SHORT))
-            if short not in BANNED_NAME and not URLMap.get(short):
+            if short not in RESERVED_SHORTS and not URLMap.get(short):
                 return short
         raise ValueError(ERROR_TO_SHORT)
 
@@ -57,7 +57,7 @@ class URLMap(db.Model):
         if not short:
             short = URLMap.get_unique_short()
         else:
-            if short in BANNED_NAME or URLMap.get(short):
+            if short in RESERVED_SHORTS or URLMap.get(short):
                 raise ValueError(ALREADY_EXISTS_SHORT)
         db_record = URLMap(original=original, short=short)
         db.session.add(db_record)
