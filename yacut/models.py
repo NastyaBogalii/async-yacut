@@ -5,19 +5,23 @@ from datetime import datetime
 from flask import url_for
 
 from yacut import db
-from yacut.constants import (RESERVED_SHORTS, LENGTH_OF_RANDOM_SHORT,
-                             SHORT_LINK_CHARS, SHORT_REGEX,
-                             MAX_GEN_ATTEMPTS, MAX_ORIGINAL_LENGTH,
-                             MAX_SHORT_LENGTH, REDIRECT_VIEW)
-from yacut.exception import ShortIDGenerationError
+from yacut.constants import (
+    RESERVED_SHORTS,
+    LENGTH_OF_RANDOM_SHORT,
+    SHORT_CHARS,
+    SHORT_REGEX,
+    MAX_GEN_ATTEMPTS,
+    MAX_ORIGINAL_LENGTH,
+    MAX_SHORT_LENGTH,
+    REDIRECT_VIEW,
+)
+from yacut.exception import ShortGenerationError
 
 ALREADY_EXISTS_SHORT = 'Предложенный вариант короткой ссылки уже существует.'
 ERROR_LENGTH_ORIGINAL = (
-    'Слишком длинная короткая ссылка больше допустимого значения равного '
-    f'{MAX_SHORT_LENGTH}')
+    f'Длина исходной ссылки превышает {MAX_ORIGINAL_LENGTH}.')
 ERROR_MAX_ATTEMPTS_EXCEEDED = (
-    'Не удалось создать короткую ссылку за максимальное количество попыток - '
-    f'{MAX_GEN_ATTEMPTS}')
+    f'Не удалось создать короткую ссылку за {MAX_GEN_ATTEMPTS} попыток.')
 ERROR_INVALID_SHORT = 'Указано недопустимое имя для короткой ссылки'
 
 
@@ -30,18 +34,14 @@ class URLMap(db.Model):
     @staticmethod
     def get_unique_short():
         for _ in range(MAX_GEN_ATTEMPTS):
-            short = ''.join(random.choices(
-                SHORT_LINK_CHARS, k=LENGTH_OF_RANDOM_SHORT))
+            short = "".join(random.choices(
+                SHORT_CHARS, k=LENGTH_OF_RANDOM_SHORT))
             if short not in RESERVED_SHORTS and not URLMap.get(short):
                 return short
-        raise ShortIDGenerationError(ERROR_MAX_ATTEMPTS_EXCEEDED)
+        raise ShortGenerationError(ERROR_MAX_ATTEMPTS_EXCEEDED)
 
     def get_short_url(self):
-        return url_for(
-            REDIRECT_VIEW,
-            short=self.short,
-            _external=True,
-        )
+        return url_for(REDIRECT_VIEW, short=self.short, _external=True)
 
     @staticmethod
     def get(short):
@@ -54,14 +54,34 @@ class URLMap(db.Model):
                 raise ValueError(ERROR_LENGTH_ORIGINAL)
             if short:
                 if len(short) > MAX_SHORT_LENGTH or not re.match(
-                        SHORT_REGEX, short):
+                   SHORT_REGEX, short):
                     raise ValueError(ERROR_INVALID_SHORT)
-                if short in RESERVED_SHORTS or URLMap.get(short) is not None:
+                if short in RESERVED_SHORTS or URLMap.get(short):
                     raise ValueError(ALREADY_EXISTS_SHORT)
+
         if not short:
             short = URLMap.get_unique_short()
 
         db_record = URLMap(original=original, short=short)
         db.session.add(db_record)
         db.session.commit()
+        return db_record
+
+    @staticmethod
+    def create_no_commit(original, short=None, validation=True):
+        if validation:
+            if len(original) > MAX_ORIGINAL_LENGTH:
+                raise ValueError(ERROR_LENGTH_ORIGINAL)
+            if short:
+                if len(short) > MAX_SHORT_LENGTH or not re.match(
+                   SHORT_REGEX, short):
+                    raise ValueError(ERROR_INVALID_SHORT)
+                if short in RESERVED_SHORTS or URLMap.get(short):
+                    raise ValueError(ALREADY_EXISTS_SHORT)
+
+        if not short:
+            short = URLMap.get_unique_short()
+
+        db_record = URLMap(original=original, short=short)
+        db.session.add(db_record)
         return db_record

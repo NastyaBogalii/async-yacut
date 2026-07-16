@@ -1,13 +1,12 @@
 from http import HTTPStatus
-import os
 
 from flask import abort, flash, send_file, redirect, render_template
 
 from yacut import app
-from yacut.constants import REDIRECT_VIEW, INDEX_ENDPOINT
+from yacut.constants import REDIRECT_VIEW, INDEX_ENDPOINT, OPENAPI_PATH
 from yacut.forms import CreateLinkForm, UploadFilesForm
 from yacut.models import URLMap
-from yacut.file_processor import process_files, create_short_links
+from yacut.file_processor import process_files
 
 
 @app.route('/', methods=['GET', 'POST'], endpoint=INDEX_ENDPOINT)
@@ -32,33 +31,41 @@ def index_view():
 
 
 @app.route('/files', methods=['GET', 'POST'], endpoint='files_page')
-def file_view():
+def files_page_view():
     form = UploadFilesForm()
     if not form.validate_on_submit():
         return render_template('files.html', form=form)
 
     files = form.files.data
     try:
-        uploaded = process_files(files)
-        download_links = create_short_links(uploaded)
+        download_links = process_files(files)
     except Exception as e:
         flash(f'Произошла ошибка при обработке файлов: {e}')
         return render_template('files.html', form=form)
 
-    return render_template('files.html', form=form, files=download_links)
+    try:
+        result = [
+            {
+                'filename': storage.filename,
+                'download_link': URLMap.create(original=link).get_short_url(),
+            }
+            for storage, link in zip(files, download_links)
+            if storage and storage.filename
+        ]
+    except ValueError as e:
+        flash(f'Ошибка при создании короткой ссылки: {e}')
+        return render_template('files.html', form=form)
+
+    return render_template('files.html', form=form, files=result)
 
 
 @app.route('/<short>', endpoint=REDIRECT_VIEW)
-def redirect_view(short):
-    db_record = URLMap.get(short)
-    if db_record:
+def redirect_view(short: str):
+    if (db_record := URLMap.get(short)) is not None:
         return redirect(db_record.original)
     abort(HTTPStatus.NOT_FOUND)
 
 
 @app.route('/openapi.yml')
 def openapi_spec():
-    openapi_path = os.path.join(
-        os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
-        'openapi.yml')
-    return send_file(openapi_path, mimetype="text/yaml")
+    return send_file(OPENAPI_PATH, mimetype='text/yaml')

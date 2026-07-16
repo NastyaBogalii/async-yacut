@@ -30,14 +30,16 @@ def create_link():
                 ).get_short_url(),
             }
         ), HTTPStatus.CREATED
-    except ValueError as error:
+    except Exception as error:
         raise InvalidAPIUsage(str(error))
 
 
 @app.route('/api/id/<short>/', methods=['GET'])
 def get_link(short):
     if db_record := URLMap.get(short):
-        return {
-            'url': db_record.original,
-        }
+        return jsonify(
+            {
+                "url": db_record.original,
+            }
+        ), HTTPStatus.OK
     raise InvalidAPIUsage(ID_NOT_FOUND, HTTPStatus.NOT_FOUND)

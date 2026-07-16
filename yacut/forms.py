@@ -3,7 +3,7 @@ from flask_wtf.file import MultipleFileField
 from wtforms import StringField, SubmitField, URLField
 from wtforms.validators import DataRequired, Length, Optional, Regexp
 
-from .constants import MAX_ORIGINAL_LENGTH, MAX_SHORT_LENGTH, SHORT_REGEX
+from yacut.constants import MAX_ORIGINAL_LENGTH, MAX_SHORT_LENGTH, SHORT_REGEX
 
 ORIGINAL_LINK_LABEL = 'Длинная ссылка'
 CREATE = 'Создать'
@@ -11,6 +11,7 @@ UPLOAD = 'Загрузить'
 REQUIRED_FIELD = 'Обязательное поле'
 SHORT_LABEL = 'Ваш вариант короткой ссылки'
 SHORT_LENGTH_MESSAGE = f'Количество символов не более {MAX_SHORT_LENGTH}'
+ORIGINAL_LENGTH_MESSAGE = f'Количество символов не более {MAX_ORIGINAL_LENGTH}'
 SHORT_REGEX_MESSAGE = 'Только цифры и латинские буквы'
 FILES_LABEL = 'Выберите файлы'
 
@@ -24,7 +25,7 @@ class CreateLinkForm(FlaskForm):
             ),
             Length(
                 max=MAX_ORIGINAL_LENGTH,
-                message=SHORT_LENGTH_MESSAGE
+                message=ORIGINAL_LENGTH_MESSAGE
             )
         ]
     )
