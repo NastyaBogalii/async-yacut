@@ -19,8 +19,6 @@ def create_link():
         raise InvalidAPIUsage(REQUEST_BODY_MISSING)
     if 'url' not in data:
         raise InvalidAPIUsage(URL_REQUIRED)
-    if not isinstance(data['url'], str):
-        raise InvalidAPIUsage(URL_STRING)
 
     try:
         return jsonify(
@@ -28,8 +26,7 @@ def create_link():
                 'url': data['url'],
                 'short_link': URLMap.create(
                     original=data['url'],
-                    short=data.get('custom_id'),
-                    validation=True
+                    short=data.get('custom_id')
                 ).get_short_url(),
             }
         ), HTTPStatus.CREATED

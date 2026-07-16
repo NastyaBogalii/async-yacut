@@ -3,14 +3,16 @@ import urllib.parse
 
 import aiohttp
 from dotenv import load_dotenv
+
 from settings import Config
 
 load_dotenv()
 
-BASE_URL = f'{Config.API_HOST}{Config.API_VERSION}/disk/resources'
+BASE_URL = (
+    f'{Config.YANDEX_API_HOST}{Config.YANDEX_API_VERSION}/disk/resources')
 
 AUTH_HEADERS = {
-    'Authorization': f'OAuth {os.getenv("DISK_TOKEN")}'
+    'Authorization': f'OAuth {os.getenv("YANDEX_DISK_TOKEN")}'
 }
 
 UPLOAD_URL = f'{BASE_URL}/upload'
@@ -25,11 +27,7 @@ async def get_upload_url(path: str, overwrite: bool = True):
             params={'path': path, 'overwrite': str(overwrite).lower()}
         ) as resp:
             resp.raise_for_status()
-            data = await resp.json()
-            href = data.get('href')
-            if not href:
-                raise RuntimeError('В ответе API не найден href для загрузки')
-            return href
+            return (await resp.json()).get('href')
 
 
 async def upload_file_content(upload_url: str, file_bytes: bytes):
@@ -52,12 +50,7 @@ async def get_download_url(path: str):
             params={'path': path}
         ) as resp:
             resp.raise_for_status()
-            data = await resp.json()
-            href = data.get('href')
-            if not href:
-                raise RuntimeError(
-                    'В ответе API не найден href для скачивания')
-            return href
+            return (await resp.json()).get('href')
 
 
 async def upload_file_to_yandex_disk(filename: str, file_bytes: bytes) -> str:

@@ -23,7 +23,8 @@ class CreateLinkForm(FlaskForm):
                 message=REQUIRED_FIELD,
             ),
             Length(
-                max=MAX_ORIGINAL_LENGTH
+                max=MAX_ORIGINAL_LENGTH,
+                message=SHORT_LENGTH_MESSAGE
             )
         ]
     )

@@ -10,3 +10,6 @@ db = SQLAlchemy(app)
 migrate = Migrate(app, db)
 
 from yacut import api_views, error_handlers, views
+from yacut.constants import INDEX_ENDPOINT
+
+app.jinja_env.globals.update(INDEX_ENDPOINT=INDEX_ENDPOINT)

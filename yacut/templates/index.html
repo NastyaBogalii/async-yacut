@@ -3,50 +3,38 @@
 {% block title %}Главная — YaCut{% endblock %}
 
 {% block content %}
-<section class="container my-5 px-4">
-  <h1 class="text-center mb-3">
-    <span style="color: red;">Ya</span><span style="color: black;">Cut</span>
-  </h1>
+  <section class="container my-5 px-4">
+    <h1 class="text-center mb-3">
+      <span style="color: red;">Ya</span><span style="color: black;">Cut</span>
+    </h1>
 
-  <p class="text-center text-muted mb-5">
-    Создайте короткую ссылку автоматически или предложите свой вариант
-  </p>
+    <p class="text-center text-muted mb-5">
+      Создайте короткую ссылку автоматически или предложите свой вариант
+    </p>
 
-  {% if short_link %}
-    <div class="row justify-content-center">
-      <div class="col-md-6 text-center">
-        <p class="font-weight-bold text-secondary">Ваша новая ссылка готова:</p>
+    {% if short_link %}
+      <div class="row justify-content-center">
+        <div class="col-md-6 text-center">
+          <p class="font-weight-bold text-secondary">Ваша новая ссылка готова:</p>
 
-        <a href="{{ short_link }}"
-           class="h3 text-primary text-decoration-none d-block py-4 px-3 border rounded bg-white shadow-sm"
-           style="border: 1px solid #dee2e6;">
-          {{ short_link }}
-        </a>
-
-        <div class="mt-4">
-          <a href="{{ index_url }}" class="btn btn-outline-secondary">
-            Создать ещё одну ссылку
+          <a href="{{ short_link }}"
+             class="h3 text-primary text-decoration-none d-block py-4 px-3 border rounded bg-white shadow-sm"
+             style="border: 1px solid #dee2e6;">
+            {{ short_link }}
           </a>
+
+          <div class="mt-4">
+            <a href="{{ url_for(INDEX_ENDPOINT) }}" class="btn btn-outline-secondary">
+              Создать ещё одну ссылку
+            </a>
+          </div>
         </div>
       </div>
-    </div>
-  {% else %}
+    {% endif %}
     <div class="row justify-content-center">
       <div class="col-md-6">
         <form method="post">
           {{ form.hidden_tag() }}
-
-          {% if form.errors %}
-            <div class="alert alert-danger">
-              <ul class="mb-0">
-                {% for field, errors in form.errors.items() %}
-                  {% for error in errors %}
-                    <li>{{ error }}</li>
-                  {% endfor %}
-                {% endfor %}
-              </ul>
-            </div>
-          {% endif %}
 
           <div class="mb-3">
             {{ form.original_link(
@@ -74,6 +62,5 @@
         </form>
       </div>
     </div>
-  {% endif %}
-</section>
+  </section>
 {% endblock %}

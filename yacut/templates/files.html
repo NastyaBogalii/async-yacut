@@ -5,7 +5,7 @@
 {% block content %}
   <h1 class="text-center mb-4"><span style="color: red;">Ya</span>Cut</h1>
   <h3 class="text-center mb-4">Загрузка файлов</h3>
-  <p class="text-center text-muted mb-4">
+  <p class="text-center text-muted mb-5">
     Для загружаемых файлов ссылки формируются автоматически. Указать свой вариант нельзя.
   </p>
 
@@ -28,36 +28,29 @@
   {% if files %}
     <div class="row justify-content-center mt-4">
       <div class="col-md-8">
-        <h4 class="mb-3">Результаты загрузки</h4>
+        <h4 class="mb-3">Результаты выгрузки</h4>
         <table class="table table-striped">
           <thead>
             <tr>
               <th>Имя файла</th>
               <th>Ссылка для скачивания</th>
-              <th>Действие</th>
             </tr>
           </thead>
           <tbody>
             {% for item in files %}
               <tr>
                 <td>{{ item.filename }}</td>
-                {% if item.error %}
-                  <td colspan="2" class="text-danger">{{ item.error }}</td>
-                {% else %}
-                  <td>
-                    <a href="{{ item.download_link }}"
-                       class="text-primary"
-                       target="_blank"
-                       rel="noopener noreferrer">
-                      {{ item.download_link }}
-                    </a>
-                  </td>
+                {% if not item.error %}
                   <td>
                     <a href="{{ item.download_link }}"
                        class="btn btn-sm btn-outline-primary"
                        target="_blank"
-                       rel="noopener noreferrer">Скачать</a>
+                       rel="noopener noreferrer">
+                      Скачать
+                    </a>
                   </td>
+                {% else %}
+                  <td></td>
                 {% endif %}
               </tr>
             {% endfor %}
