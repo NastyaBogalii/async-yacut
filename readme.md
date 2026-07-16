@@ -67,7 +67,7 @@ flask db upgrade
 flask run
 ```
 [Сайт](http://127.0.0.1:5000)
-[Документация](ttp://127.0.0.1:5000/openapi.yml)
+[Документация](http://127.0.0.1:5000/openapi.yml)
 
 ## Автор
 

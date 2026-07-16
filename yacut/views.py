@@ -1,6 +1,7 @@
 from http import HTTPStatus
+import os
 
-from flask import abort, flash, redirect, render_template
+from flask import abort, flash, send_file, redirect, render_template
 
 from yacut import app
 from yacut.constants import REDIRECT_VIEW, INDEX_ENDPOINT
@@ -53,3 +54,11 @@ def redirect_view(short):
     if db_record:
         return redirect(db_record.original)
     abort(HTTPStatus.NOT_FOUND)
+
+
+@app.route('/openapi.yml')
+def openapi_spec():
+    openapi_path = os.path.join(
+        os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
+        'openapi.yml')
+    return send_file(openapi_path, mimetype="text/yaml")
