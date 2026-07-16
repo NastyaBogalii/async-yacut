@@ -1,6 +1,7 @@
 import os
 import urllib.parse
 import asyncio
+from typing import Optional
 
 import aiohttp
 from dotenv import load_dotenv
@@ -21,7 +22,7 @@ UPLOAD_URL = f"{BASE_URL}/upload"
 DOWNLOAD_URL = f"{BASE_URL}/download"
 
 
-async def get_upload_url(path: str, overwrite: bool = True) -> str | None:
+async def get_upload_url(path: str, overwrite: bool = True) -> Optional[str]:
     async with aiohttp.ClientSession() as session:
         async with session.get(
             UPLOAD_URL,
@@ -44,7 +45,7 @@ async def upload_file_content(upload_url: str, file_bytes: bytes) -> str:
             return location
 
 
-async def get_download_url(path: str) -> str | None:
+async def get_download_url(path: str) -> Optional[str]:
     async with aiohttp.ClientSession() as session:
         async with session.get(
             DOWNLOAD_URL,
@@ -56,6 +57,9 @@ async def get_download_url(path: str) -> str | None:
 
 
 async def upload_file_to_yandex_disk(filename: str, file_bytes: bytes) -> str:
+    if not filename:
+        raise ValueError("Имя файла не может быть пустым")
+
     disk_path = f"app:/{Config.YANDEX_DISK_UPLOADS_DIR}/{filename}"
 
     upload_url = await get_upload_url(disk_path, overwrite=True)
@@ -82,6 +86,5 @@ async def process_files_and_get_download_urls(files) -> list[str]:
             )
         )
         for storage in files
-        if storage and storage.filename
     ]
     return await asyncio.gather(*tasks)
