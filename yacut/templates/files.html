@@ -1,10 +1,9 @@
-{% extends 'base.html' %}
-
-{% block title %}Загрузка файлов — YaCut{% endblock %}
+{% extends "base.html" %}
 
 {% block content %}
   <h1 class="text-center mb-4"><span style="color: red;">Ya</span>Cut</h1>
   <h3 class="text-center mb-4">Загрузка файлов</h3>
+
   <p class="text-center text-muted mb-5">
     Для загружаемых файлов ссылки формируются автоматически. Указать свой вариант нельзя.
   </p>
@@ -14,49 +13,26 @@
       <form method="post" enctype="multipart/form-data">
         {{ form.hidden_tag() }}
         <div class="mb-3">
-          {{ form.files.label(class="form-label") }}
+          <label class="form-label" for="files">Выберите файлы</label>
           {{ form.files(class="form-control", multiple=true) }}
-          {% for error in form.files.errors %}
-            <div class="text-danger small">{{ error }}</div>
-          {% endfor %}
         </div>
-        {{ form.submit(class="btn btn-primary w-100") }}
+        <button type="submit" class="btn btn-primary w-100">Загрузить</button>
       </form>
     </div>
   </div>
 
-  {% if files %}
-    <div class="row justify-content-center mt-4">
-      <div class="col-md-8">
-        <h4 class="mb-3">Результаты выгрузки</h4>
-        <table class="table table-striped">
-          <thead>
-            <tr>
-              <th>Имя файла</th>
-              <th>Ссылка для скачивания</th>
-            </tr>
-          </thead>
-          <tbody>
-            {% for item in files %}
-              <tr>
-                <td>{{ item.filename }}</td>
-                {% if not item.error %}
-                  <td>
-                    <a href="{{ item.download_link }}"
-                       class="btn btn-sm btn-outline-primary"
-                       target="_blank"
-                       rel="noopener noreferrer">
-                      Скачать
-                    </a>
-                  </td>
-                {% else %}
-                  <td></td>
-                {% endif %}
-              </tr>
-            {% endfor %}
-          </tbody>
-        </table>
-      </div>
-    </div>
+  {% if results %}
+    <hr class="my-4">
+    <h4 class="mb-3">Результаты загрузки</h4>
+    <ul class="list-group">
+      {% for item in results %}
+        <li class="list-group-item d-flex justify-content-between align-items-center">
+          <span>{{ item.filename }}</span>
+          <a href="{{ item.download_link }}" target="_blank" class="link-primary">
+            {{ item.download_link }}
+          </a>
+        </li>
+      {% endfor %}
+    </ul>
   {% endif %}
 {% endblock %}

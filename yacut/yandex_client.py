@@ -1,22 +1,19 @@
-import os
-import urllib.parse
 import asyncio
+import urllib.parse
 from typing import Iterable, List, Optional
+from pathlib import PurePosixPath
 
 import aiohttp
-from dotenv import load_dotenv
 from werkzeug.datastructures import FileStorage
 
 from settings import Config
-
-load_dotenv()
 
 BASE_URL = (
     f'{Config.YANDEX_API_HOST}{Config.YANDEX_API_VERSION}/disk/resources'
 )
 
 AUTH_HEADERS = {
-    'Authorization': f'OAuth {os.getenv("YANDEX_DISK_TOKEN")}',
+    'Authorization': f'OAuth {Config.YANDEX_DISK_TOKEN}',
 }
 
 UPLOAD_URL = f'{BASE_URL}/upload'
@@ -58,7 +55,8 @@ async def get_download_url(path: str) -> Optional[str]:
 
 
 async def upload_file_to_yandex_disk(filename: str, file_bytes: bytes) -> str:
-    disk_path = f'app:/{Config.YANDEX_DISK_UPLOADS_DIR}/{filename}'
+    base_dir = Config.YANDEX_DISK_UPLOADS_DIR or ''
+    disk_path = PurePosixPath('app:', base_dir, filename).as_posix()
 
     upload_url = await get_upload_url(disk_path, overwrite=True)
 

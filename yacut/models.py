@@ -63,7 +63,8 @@ class URLMap(db.Model):
 
         db_record = URLMap(
             original=original,
-            short=short if short else URLMap.get_unique_short())
+            short=short or URLMap.get_unique_short(),
+        )
         db.session.add(db_record)
 
         if make_commit:

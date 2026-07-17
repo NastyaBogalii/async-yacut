@@ -4,6 +4,7 @@ from flask import jsonify, request
 
 from yacut import app
 from yacut.error_handlers import InvalidAPIUsage
+from yacut.exception import ShortGenerationError
 from yacut.models import URLMap
 
 REQUEST_BODY_MISSING = 'Отсутствует тело запроса'
@@ -31,6 +32,8 @@ def create_link():
             }
         ), HTTPStatus.CREATED
     except ValueError as error:
+        raise InvalidAPIUsage(str(error), HTTPStatus.BAD_REQUEST)
+    except ShortGenerationError as error:
         raise InvalidAPIUsage(str(error), HTTPStatus.BAD_REQUEST)
 
 
