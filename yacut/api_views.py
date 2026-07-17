@@ -30,8 +30,8 @@ def create_link():
                 ).get_short_url(),
             }
         ), HTTPStatus.CREATED
-    except Exception as error:
-        raise InvalidAPIUsage(str(error))
+    except ValueError as error:
+        raise InvalidAPIUsage(str(error), HTTPStatus.BAD_REQUEST)
 
 
 @app.route('/api/id/<short>/', methods=['GET'])
