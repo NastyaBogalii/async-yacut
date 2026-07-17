@@ -1,7 +1,6 @@
 import asyncio
 import urllib.parse
 from typing import Iterable, List, Optional
-from pathlib import PurePosixPath
 
 import aiohttp
 from werkzeug.datastructures import FileStorage
@@ -55,8 +54,8 @@ async def get_download_url(path: str) -> Optional[str]:
 
 
 async def upload_file_to_yandex_disk(filename: str, file_bytes: bytes) -> str:
-    base_dir = Config.YANDEX_DISK_UPLOADS_DIR or ''
-    disk_path = PurePosixPath('app:', base_dir, filename).as_posix()
+    disk_path = (
+        f'app:/{Config.YANDEX_DISK_UPLOADS_DIR}/{filename}'.replace('//', '/'))
 
     upload_url = await get_upload_url(disk_path, overwrite=True)
 
